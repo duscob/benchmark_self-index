@@ -13,6 +13,24 @@ set(CMAKE_MODULE_PATH
 include(ConfigSafeGuards)
 
 
+#Global Setup
+set(CMAKE_CXX_STANDARD 14)
+
+
+# Set common include folder for module
+set(COMMON_INCLUDES
+        ${PROJECT_SOURCE_DIR}/include
+        ${CMAKE_INSTALL_PREFIX}/include
+        ${CMAKE_PREFIX_PATH}/include)
+
+include_directories(${COMMON_INCLUDES})
+
+#TODO Verify these compilation flags
+set(CMAKE_CXX_FLAGS_DEBUG "-O0 -ggdb -g")
+set(CMAKE_CXX_FLAGS_RELEASE "-Ofast -fstrict-aliasing -DNDEBUG -march=native")
+set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "-g -ggdb -Ofast -fstrict-aliasing -march=native")
+
+
 include(ConfigGBenchmark)
 
 include(ConfigRI)
