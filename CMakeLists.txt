@@ -12,3 +12,5 @@ set(CMAKE_MODULE_PATH
 # Guard against in-source builds and bad build-type strings
 include(ConfigSafeGuards)
 
+
+include(ConfigGBenchmark)
