@@ -16,14 +16,40 @@
 #include <ri/predecessor.h>
 #include <ri/phi.h>
 
+#include <rlcsa.h>
+
 #include "definitions.h"
+
+class RLCSAWrapper : public ri::LocateIndex {
+ public:
+  RLCSAWrapper(const std::shared_ptr<CSA::RLCSA> &t_rlcsa): rlcsa_{t_rlcsa} {
+  }
+
+  std::vector<std::size_t> Locate(const std::string &t_pattern) const override {
+    auto range = rlcsa_->count(t_pattern);
+    std::size_t n_values = CSA::length(range);
+
+    auto raw_values = rlcsa_->locate(range);
+
+    std::vector<std::size_t> values;
+    values.reserve(n_values);
+    std::copy(raw_values, raw_values + n_values, std::back_inserter(values));
+
+    return values;
+  }
+
+ private:
+  std::shared_ptr<CSA::RLCSA> rlcsa_;
+};
+
 
 class Factory {
  public:
 
   enum class IndexEnum {
     RIndex = 0,
-    RIndexSampled
+    RIndexSampled,
+    RLCSA
   };
 
   Factory(const sdsl::cache_config &t_config) : config_{t_config} {
@@ -83,6 +109,16 @@ class Factory {
       load(components.marked_sampled_idxs_bv, prefix + ri::KEY_BWT_TAILS_MARKED_SAMPLED_IDX_BY_HEAD_IN_TEXT + "_bv_sd");
 //      load(components.marked_sampled_idxs_bv, prefix + ri::KEY_BWT_TAILS_MARKED_SAMPLED_IDX_BY_HEAD_IN_TEXT + "_bv");
 
+    }
+
+    for (std::size_t factor = 1; factor <= 64; factor *= 2) {
+      auto & rlcsa = rlcsa_packs_[factor];
+
+      std::size_t s = 0 < factor ? double(seq_size_) / bwt_rle_.item.number_of_runs() * factor / 8.0 : 32; // Sampling size
+      auto rlcsa_filename = sdsl::cache_file_name(std::to_string(s) + "_" + ri::KEY_RLCSA, config_);
+
+      rlcsa.item = std::make_shared<CSA::RLCSA>(rlcsa_filename);
+      rlcsa.size_in_bytes = rlcsa.item->reportSize();
     }
   }
 
@@ -225,6 +261,10 @@ class Factory {
                                          components.tails_in_text.item[components.tails_in_text.item.size() - 1]),
                 bwt_rle_.size_in_bytes + f_.size_in_bytes + sizeRIndexComponents(t_config.sampling_size)};
       }
+      case IndexEnum::RLCSA: {
+        const auto &components = rlcsa_packs_.at(t_config.sampling_size);
+        return {std::make_shared<RLCSAWrapper>(components.item), components.size_in_bytes};
+      }
     }
 
     exit(4);
@@ -281,6 +321,12 @@ class Factory {
 
   std::unordered_map<std::size_t, RIndexComponents> r_index_packs_;
 
+  struct RLCSAComponents {
+    std::shared_ptr<CSA::RLCSA> item;
+    std::size_t size_in_bytes;
+  };
+
+  std::unordered_map<std::size_t, RLCSAComponents> rlcsa_packs_;
 };
 
 #endif //RI_BENCHMARK_FACTORY_H_

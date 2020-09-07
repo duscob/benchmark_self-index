@@ -29,6 +29,8 @@ const std::string KEY_BWT_TAILS_SAMPLED_IDX = "bwt_tails_sampled_idx";
 
 const std::string KEY_F = "f";
 
+const std::string KEY_RLCSA = "rlcsa";
+
 }
 
 #endif //RI_BENCHMARK_DEFINITIONS_H_
