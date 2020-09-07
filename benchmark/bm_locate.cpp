@@ -61,6 +61,7 @@ auto BM_PrintQueryLocate =
           out << pattern << std::endl;
           auto occs = _idx.first->Locate(pattern);
 
+          sort(occs.begin(), occs.end());
           for (const auto &item  : occs) {
             out << "  " << item << std::endl;
           }
@@ -115,6 +116,13 @@ int main(int argc, char *argv[]) {
       {"R-Index-WS/16", Factory::Config{Factory::IndexEnum::RIndexSampled, 16}},
       {"R-Index-WS/32", Factory::Config{Factory::IndexEnum::RIndexSampled, 32}},
       {"R-Index-WS/64", Factory::Config{Factory::IndexEnum::RIndexSampled, 64}},
+//      {"RLCSA/1", Factory::Config{Factory::IndexEnum::RLCSA, 1}},
+      {"RLCSA/2", Factory::Config{Factory::IndexEnum::RLCSA, 2}},
+      {"RLCSA/4", Factory::Config{Factory::IndexEnum::RLCSA, 4}},
+      {"RLCSA/8", Factory::Config{Factory::IndexEnum::RLCSA, 8}},
+      {"RLCSA/16", Factory::Config{Factory::IndexEnum::RLCSA, 16}},
+      {"RLCSA/32", Factory::Config{Factory::IndexEnum::RLCSA, 32}},
+//      {"RLCSA/64", Factory::Config{Factory::IndexEnum::RLCSA, 64}},
   };
 
   std::string print_bm_prefix = "Print-";
