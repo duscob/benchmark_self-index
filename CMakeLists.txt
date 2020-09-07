@@ -30,3 +30,4 @@ set(SDSL_LIBS ${SDSL_LIB} ${DIVSUFSORT_LIB} ${DIVSUFSORT64_LIB})
 set(LIBS ${LIBS} ${SDSL_LIBS})
 
 cxx_executable_with_flags(bm_build_items "" "${GFLAGS_LIB};benchmark;${LIBS};${CMAKE_THREAD_LIBS_INIT}" benchmark/bm_build_items.cpp)
+cxx_executable_with_flags(bm_locate "" "${GFLAGS_LIB};benchmark;${LIBS};${CMAKE_THREAD_LIBS_INIT}" benchmark/bm_locate.cpp)
