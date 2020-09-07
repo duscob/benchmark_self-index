@@ -14,3 +14,5 @@ include(ConfigSafeGuards)
 
 
 include(ConfigGBenchmark)
+
+include(ConfigRI)
