@@ -14,6 +14,8 @@
 
 #include <ri/bwt.h>
 #include <ri/rle_string.hpp>
+#include <rlcsa.h>
+
 #include "definitions.h"
 
 DEFINE_string(data, "", "Data file. (MANDATORY)");
@@ -476,6 +478,52 @@ auto BM_BuildBWTHeadsSampling = [](benchmark::State &t_state, auto *t_config) {
   t_state.counters["mr'"] = count(marked_sampled_idxs_vec.begin(), marked_sampled_idxs_vec.end(), true);
 };
 
+auto BM_BuildRLCSA = [](benchmark::State &t_state, auto *t_config, const auto &t_data_path) {
+  std::size_t r = 0;
+  {
+    std::vector<std::size_t> tails_idxs_sorted;
+    sdsl::load_from_cache(tails_idxs_sorted, ri::KEY_BWT_TAILS_TEXT_POS_SORTED_IDX + "_vec", *t_config);
+    r = tails_idxs_sorted.size();
+  }
+
+  CSA::uchar *data = nullptr;
+  CSA::usint size = 0;
+  {
+    std::ifstream input(t_data_path.c_str(), std::ios_base::binary);
+    size = CSA::fileSize(input) + 1;
+    data = new CSA::uchar[size];
+    input.read((char *) data, size - 1);
+    input.close();
+
+    std::replace(data, data + size - 1, 0, 2);
+    data[size - 1] = 0;
+  }
+
+  std::size_t factor = t_state.range(0);
+  std::size_t s = 0 < factor ? double(size) / r * factor / 8.0 : 32; // Sampling size
+
+  CSA::RLCSA *rlcsa = nullptr;
+  for (auto _ : t_state) {
+    if (rlcsa != nullptr)
+      delete rlcsa;
+
+    rlcsa = new CSA::RLCSA(data, size, 32, s, 1, false);
+  }
+
+  delete[] data;
+
+  auto output_filename = sdsl::cache_file_name(std::to_string(s) + "_" + ri::KEY_RLCSA, *t_config);
+
+  if (rlcsa != nullptr) {
+    rlcsa->writeTo(output_filename);
+
+    delete rlcsa;
+  }
+
+  SetupCommonCounters(t_state);
+  t_state.counters["s"] = s;
+};
+
 int main(int argc, char **argv) {
   gflags::SetUsageMessage("This program calculates the ri items for the given text.");
   gflags::AllowCommandLineReparsing();
@@ -528,6 +576,13 @@ int main(int argc, char **argv) {
     benchmark::RegisterBenchmark("BuildBWTHeadsSampling", BM_BuildBWTHeadsSampling, &config)
         ->RangeMultiplier(2)
         ->Range(4, 2u << 8u);
+  }
+
+  if (!sdsl::cache_file_exists("32_" + ri::KEY_RLCSA, config) || FLAGS_rebuild) {
+    benchmark::RegisterBenchmark("BuildRLCSA", BM_BuildRLCSA, &config, data_path)
+        ->Arg(0)
+        ->RangeMultiplier(2)
+        ->Range(1, 64);
   }
 
   benchmark::Initialize(&argc, argv);
