@@ -90,7 +90,7 @@ int main(int argc, char *argv[]) {
   {
     std::ifstream pattern_file(FLAGS_patterns.c_str(), std::ios_base::binary);
     if (!pattern_file) {
-      std::cerr << "ERROR: Failed to open patterns file!" << std::endl;
+      std::cerr << "ERROR: Failed to open patterns file! (" << FLAGS_patterns << ")" << std::endl;
       return 3;
     }
 
@@ -111,17 +111,31 @@ int main(int argc, char *argv[]) {
 
   std::vector<std::pair<const char *, Factory::Config>> index_configs = {
       {"R-Index", Factory::Config{Factory::IndexEnum::RIndex}},
+
       {"R-Index-WS/4", Factory::Config{Factory::IndexEnum::RIndexSampled, 4}},
       {"R-Index-WS/8", Factory::Config{Factory::IndexEnum::RIndexSampled, 8}},
       {"R-Index-WS/16", Factory::Config{Factory::IndexEnum::RIndexSampled, 16}},
       {"R-Index-WS/32", Factory::Config{Factory::IndexEnum::RIndexSampled, 32}},
       {"R-Index-WS/64", Factory::Config{Factory::IndexEnum::RIndexSampled, 64}},
+
+      {"R-Index-WS-TM/4", Factory::Config{Factory::IndexEnum::RIndexSampledWithTrustedMarks, 4}},
+      {"R-Index-WS-TM/8", Factory::Config{Factory::IndexEnum::RIndexSampledWithTrustedMarks, 8}},
+      {"R-Index-WS-TM/16", Factory::Config{Factory::IndexEnum::RIndexSampledWithTrustedMarks, 16}},
+      {"R-Index-WS-TM/32", Factory::Config{Factory::IndexEnum::RIndexSampledWithTrustedMarks, 32}},
+      {"R-Index-WS-TM/64", Factory::Config{Factory::IndexEnum::RIndexSampledWithTrustedMarks, 64}},
+
+      {"R-Index-WS-TA/4", Factory::Config{Factory::IndexEnum::RIndexSampledWithTrustedAreas, 4}},
+      {"R-Index-WS-TA/8", Factory::Config{Factory::IndexEnum::RIndexSampledWithTrustedAreas, 8}},
+      {"R-Index-WS-TA/16", Factory::Config{Factory::IndexEnum::RIndexSampledWithTrustedAreas, 16}},
+      {"R-Index-WS-TA/32", Factory::Config{Factory::IndexEnum::RIndexSampledWithTrustedAreas, 32}},
+      {"R-Index-WS-TA/64", Factory::Config{Factory::IndexEnum::RIndexSampledWithTrustedAreas, 64}},
+
 //      {"RLCSA/1", Factory::Config{Factory::IndexEnum::RLCSA, 1}},
-      {"RLCSA/2", Factory::Config{Factory::IndexEnum::RLCSA, 2}},
+//      {"RLCSA/2", Factory::Config{Factory::IndexEnum::RLCSA, 2}},
       {"RLCSA/4", Factory::Config{Factory::IndexEnum::RLCSA, 4}},
       {"RLCSA/8", Factory::Config{Factory::IndexEnum::RLCSA, 8}},
       {"RLCSA/16", Factory::Config{Factory::IndexEnum::RLCSA, 16}},
-      {"RLCSA/32", Factory::Config{Factory::IndexEnum::RLCSA, 32}},
+//      {"RLCSA/32", Factory::Config{Factory::IndexEnum::RLCSA, 32}},
 //      {"RLCSA/64", Factory::Config{Factory::IndexEnum::RLCSA, 64}},
   };
 

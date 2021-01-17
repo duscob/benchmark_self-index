@@ -12,7 +12,7 @@ endif ()
 include(DownloadProject)
 download_project(PROJ ri
         GIT_REPOSITORY https://github.com/duscob/ri.git
-        GIT_TAG master
+        GIT_TAG main
         ${UPDATE_DISCONNECTED_IF_AVAILABLE})
 
 
