@@ -600,7 +600,7 @@ int main(int argc, char **argv) {
         ->Range(4, 2u << 8u);
   }
 
-  if (!sdsl::cache_file_exists("32_" + ri::KEY_RLCSA, config) || FLAGS_rebuild) {
+  if (!sdsl::cache_file_exists("16_" + ri::KEY_RLCSA, config) || FLAGS_rebuild) {
     benchmark::RegisterBenchmark("BuildRLCSA", BM_BuildRLCSA, &config, data_path)
 //        ->Arg(0)
         ->RangeMultiplier(2)
