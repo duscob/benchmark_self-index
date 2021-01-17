@@ -16,6 +16,7 @@ DEFINE_string(data_name, "data", "Data file basename.");
 DEFINE_bool(print_result, false, "Execute benchmark that print results per index.");
 
 void SetupDefaultCounters(benchmark::State &t_state) {
+  t_state.counters["Collection_Size(bytes)"] = 0;
   t_state.counters["Size(bytes)"] = 0;
   t_state.counters["Bits_x_Symbol"] = 0;
   t_state.counters["Patterns"] = 0;
@@ -27,7 +28,7 @@ void SetupDefaultCounters(benchmark::State &t_state) {
 // Benchmark Warm-up
 static void BM_WarmUp(benchmark::State &_state) {
   for (auto _ : _state) {
-    std::string empty_string;
+    std::vector<int> empty_vector(1000000, 0);
   }
 
   SetupDefaultCounters(_state);
@@ -48,6 +49,7 @@ auto BM_QueryLocate =
       }
 
       SetupDefaultCounters(t_state);
+      t_state.counters["Collection_Size(bytes)"] = t_seq_size;
       t_state.counters["Size(bytes)"] = t_idx.second;
       t_state.counters["Bits_x_Symbol"] = t_idx.second * 8.0 / t_seq_size;
       t_state.counters["Patterns"] = t_patterns.size();
@@ -82,6 +84,7 @@ auto BM_PrintQueryLocate =
       }
 
       SetupDefaultCounters(t_state);
+      t_state.counters["Collection_Size(bytes)"] = t_seq_size;
       t_state.counters["Size(bytes)"] = t_idx.second;
       t_state.counters["Bits_x_Symbol"] = t_idx.second * 8.0 / t_seq_size;
       t_state.counters["Patterns"] = t_patterns.size();
