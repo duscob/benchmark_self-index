@@ -20,6 +20,8 @@ void SetupDefaultCounters(benchmark::State &t_state) {
   t_state.counters["Bits_x_Symbol"] = 0;
   t_state.counters["Patterns"] = 0;
   t_state.counters["Time_x_Pattern"] = 0;
+  t_state.counters["Occurrences"] = 0;
+  t_state.counters["Time_x_Occurrence"] = 0;
 }
 
 // Benchmark Warm-up
@@ -34,32 +36,43 @@ BENCHMARK(BM_WarmUp);
 
 // Benchmark Queries on Document Frequency Index
 auto BM_QueryLocate =
-    [](benchmark::State &_state, const auto &_idx, const auto &_patterns, auto _seq_size) {
-      for (auto _ : _state) {
-        for (const auto &pattern: _patterns) {
-          auto occs = _idx.first->Locate(pattern);
+    [](benchmark::State &t_state, const auto &t_idx, const auto &t_patterns, auto t_seq_size) {
+      std::size_t n_occs = 0;
+
+      for (auto _ : t_state) {
+        n_occs = 0;
+        for (const auto &pattern: t_patterns) {
+          auto occs = t_idx.first->Locate(pattern);
+          n_occs += occs.size();
         }
       }
 
-      SetupDefaultCounters(_state);
-      _state.counters["Size(bytes)"] = _idx.second;
-      _state.counters["Bits_x_Symbol"] = _idx.second * 8.0 / _seq_size;
-      _state.counters["Patterns"] = _patterns.size();
-      _state.counters["Time_x_Pattern"] = benchmark::Counter(
-          _patterns.size(), benchmark::Counter::kIsIterationInvariantRate | benchmark::Counter::kInvert);
+      SetupDefaultCounters(t_state);
+      t_state.counters["Size(bytes)"] = t_idx.second;
+      t_state.counters["Bits_x_Symbol"] = t_idx.second * 8.0 / t_seq_size;
+      t_state.counters["Patterns"] = t_patterns.size();
+      t_state.counters["Time_x_Pattern"] = benchmark::Counter(
+          t_patterns.size(), benchmark::Counter::kIsIterationInvariantRate | benchmark::Counter::kInvert);
+      t_state.counters["Occurrences"] = n_occs;
+      t_state.counters["Time_x_Occurrence"] = benchmark::Counter(
+          n_occs, benchmark::Counter::kIsIterationInvariantRate | benchmark::Counter::kInvert);
     };
 
 auto BM_PrintQueryLocate =
-    [](benchmark::State &_state, const auto &_idx_name, const auto &_idx, const auto &_patterns, auto _seq_size) {
-      std::string idx_name = _idx_name;
+    [](benchmark::State &t_state, const auto &t_idx_name, const auto &t_idx, const auto &t_patterns, auto t_seq_size) {
+      std::string idx_name = t_idx_name;
       replace(idx_name.begin(), idx_name.end(), '/', '_');
       std::string output_filename = "result-" + idx_name + ".txt";
 
-      for (auto _ : _state) {
+      std::size_t n_occs = 0;
+
+      for (auto _ : t_state) {
         std::ofstream out(output_filename);
-        for (const auto &pattern: _patterns) {
+        n_occs = 0;
+        for (const auto &pattern: t_patterns) {
           out << pattern << std::endl;
-          auto occs = _idx.first->Locate(pattern);
+          auto occs = t_idx.first->Locate(pattern);
+          n_occs += occs.size();
 
           sort(occs.begin(), occs.end());
           for (const auto &item  : occs) {
@@ -68,12 +81,15 @@ auto BM_PrintQueryLocate =
         }
       }
 
-      SetupDefaultCounters(_state);
-      _state.counters["Size(bytes)"] = _idx.second;
-      _state.counters["Bits_x_Symbol"] = _idx.second * 8.0 / _seq_size;
-      _state.counters["Patterns"] = _patterns.size();
-      _state.counters["Time_x_Pattern"] = benchmark::Counter(
-          _patterns.size(), benchmark::Counter::kIsIterationInvariantRate | benchmark::Counter::kInvert);
+      SetupDefaultCounters(t_state);
+      t_state.counters["Size(bytes)"] = t_idx.second;
+      t_state.counters["Bits_x_Symbol"] = t_idx.second * 8.0 / t_seq_size;
+      t_state.counters["Patterns"] = t_patterns.size();
+      t_state.counters["Time_x_Pattern"] = benchmark::Counter(
+          t_patterns.size(), benchmark::Counter::kIsIterationInvariantRate | benchmark::Counter::kInvert);
+      t_state.counters["Occurrences"] = n_occs;
+      t_state.counters["Time_x_Occurrence"] = benchmark::Counter(
+          n_occs, benchmark::Counter::kIsIterationInvariantRate | benchmark::Counter::kInvert);
     };
 
 int main(int argc, char *argv[]) {
