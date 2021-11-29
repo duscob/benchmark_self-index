@@ -1,5 +1,6 @@
 import sys
 import os
+import glob
 
 import matplotlib.pyplot as plt
 
@@ -39,10 +40,10 @@ def plot_result(_names, _colors, _cmaps, _markers, _sizes, _legend_colors, _titl
 
     plt.tight_layout()
 
-    plt.savefig(_output_dir + '/' + 'COLL-' + _title + '-clean.png')
+    # plt.savefig(_output_dir + '/' + 'COLL-' + _title + '-clean.png')
     # plt.legend(scatters, scatters_names)#, bbox_to_anchor=(1.05, 1), loc=2)
     plt.legend()  # edgecolor = 'inherit')
-    plt.savefig(_output_dir + '/' + 'COLL-' + _title + '-legend.png')
+    plt.savefig(_output_dir + '/' + 'COLL-' + _title + '.png')
     plt.show()
 
 
@@ -67,7 +68,6 @@ if __name__ == "__main__":
     names = {}
     indexes = pd.read_csv(filename_indexes, delimiter=',', encoding='utf-8')
     for i in range(len(indexes.values)):
-        print('\t' + indexes['name'][i] + ' => ' + indexes['label'][i])
         names[indexes['name'][i]] = indexes['label'][i]
 
     print("Collections:")
@@ -77,55 +77,61 @@ if __name__ == "__main__":
         collection_name = collections['name'][c]
         print('\t' + collection_type + ' - ' + collection_name)
 
-        filename = collection_name + '.csv'
-        infile = open(collection_dir + '/' + collection_type + '/' + filename, 'r')
-        tmp_filename = 'tmp.csv'
+        local_out_dir = output_dir + '/' + collection_type
+        if not os.path.exists(local_out_dir):
+            os.makedirs(local_out_dir)
 
-        tmp_file = open(tmp_filename, 'w')
-        ln = 0
-        for line in infile:
-            if ln > 9:
-                tmp_file.write(line)
-            ln += 1
-        tmp_file.close()
+        for filepath in sorted(glob.glob(collection_dir + '/' + collection_type + '/' + collection_name + '*.csv')):
+            tmp_file = open(local_out_dir + '/' + os.path.basename(filepath) + '.tmp.csv', 'w')
 
-        data = pd.read_csv(tmp_filename, delimiter=',', encoding='utf-8')
+            infile = open(filepath, 'r')
+            ln = 0
+            for line in infile:
+                if ln > 8:
+                    tmp_file.write(line)
+                ln += 1
 
-        if not os.path.exists(output_dir + '/' + collection_type):
-            os.makedirs(output_dir + '/' + collection_type)
-        outfile = open(output_dir + '/' + collection_type + '/' + filename, 'w')
+            tmp_file.close()
+
+        data_filename = local_out_dir + '/' + collection_name + '-full.csv'
+
+        all_tmp_filenames = [i for i in glob.glob(local_out_dir + '/*.tmp.csv')]
+        combined_csv = pd.concat([pd.read_csv(f, delimiter=',', encoding='utf-8') for f in all_tmp_filenames])
+        # combined_csv = combined_csv.sort_values(by=["name"], ascending=False)
+        combined_csv.to_csv(data_filename, index=False, encoding='utf-8-sig')
+
+        for f in all_tmp_filenames:
+            os.remove(f)
+
+        data = pd.read_csv(data_filename, delimiter=',', encoding='utf-8')
+
+        outfile = open(local_out_dir + '/' + collection_name + '-min.csv', 'w')
         outfile.write('label,name,space,time,patterns\n')
 
         X = []
         Y = []
-        indexes_included = {}
-        for k in range(len(data.values)):
-            index_name = data['name'][k]
-            index_name_split = index_name.split('/')
-            base_index_name = index_name_split[0]
-            if base_index_name in names.keys():
-                idx = 0
-                if base_index_name not in indexes_included.keys():
-                    indexes_included[base_index_name] = len(indexes_included)
-                    X.append([])
-                    Y.append([])
+        for name in indexes.name:
+            local_X = []
+            local_Y = []
 
-                idx = indexes_included[base_index_name]
-                # X[idx].append(data["Bits_x_Symbol"][k])
-                X[idx].append(data["Size(bytes)"][k] * 8 / data["CSize"][k])
-                # Y[idx].append(data["Time_x_Pattern"][k] * 1000)
-                Y[idx].append(data["cpu_time"][k] / data["Occurrences"][k] * data["factor"][k] / 1000)
+            name_filter = (data.name == name) | data.name.str.contains('^' + name + '/', regex=True)
+            for index, row in data[name_filter].iterrows():
+                # print(row)
+                local_X.insert(0, row["Bits_x_Symbol"])
+                local_Y.insert(0, row["Time_x_Occurrence"] * 1000000)
 
-                outfile.write(names[base_index_name] + ','
-                              + index_name + ','
-                              + str(X[idx][-1]) + ','
-                              + str(Y[idx][-1]) + ','
-                              + str(data["Patterns"][k]) + '\n')
+                outfile.write(names[name] + ','
+                              + row['name'] + ','
+                              + str(local_X[-1]) + ','
+                              + str(local_Y[-1]) + ','
+                              + str(row["Patterns"]) + '\n')
 
-        indexes_info = pd.read_csv(collection_dir + '/' + collection_type + '/' + collection_name + '-idx.csv',
-                                   delimiter=',', encoding='utf-8')
+            X.append(local_X)
+            Y.append(local_Y)
 
-        colors = [0.5]
+        indexes_info = pd.read_csv(collection_dir + '/' + collection_type + '/idxs.csv', delimiter=',', encoding='utf-8')
+
+        colors = [0.7]
         plot_result(indexes['label'], colors, indexes['cmap'], indexes['marker'], indexes['marker_size'],
                     indexes['legend_color'], collections['label'][c], X, Y, indexes_info['show'].values,
                     output_dir + '/' + collection_type)
