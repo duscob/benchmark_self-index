@@ -8,7 +8,8 @@ import numpy as np
 import pandas as pd
 
 
-def plot_result(_names, _colors, _cmaps, _markers, _sizes, _legend_colors, _title, _xs, _ys, _items, _output_dir):
+def plot_result(_names, _colors, _cmaps, _markers, _sizes, _legend_colors, _title, _xs, _ys, _items, _output_dir,
+                _suffix):
     scatters = []
     scatters_names = []
     markers = []
@@ -43,7 +44,7 @@ def plot_result(_names, _colors, _cmaps, _markers, _sizes, _legend_colors, _titl
     # plt.savefig(_output_dir + '/' + 'COLL-' + _title + '-clean.png')
     # plt.legend(scatters, scatters_names)#, bbox_to_anchor=(1.05, 1), loc=2)
     plt.legend()  # edgecolor = 'inherit')
-    plt.savefig(_output_dir + '/' + 'COLL-' + _title + '.png')
+    plt.savefig(_output_dir + '/' + 'COLL-' + _title + _suffix + '.png')
     plt.show()
 
 
@@ -63,6 +64,8 @@ if __name__ == "__main__":
     filename_collections = sys.argv[2]
     collection_dir = sys.argv[3]
     output_dir = sys.argv[4]
+    global_filename_indexes_to_show = "" if arguments < 5 else sys.argv[5]
+    suffix = "" if arguments < 6 else "-" + sys.argv[6]
 
     print("Indexes:")
     names = {}
@@ -129,9 +132,11 @@ if __name__ == "__main__":
             X.append(local_X)
             Y.append(local_Y)
 
-        indexes_info = pd.read_csv(collection_dir + '/' + collection_type + '/idxs.csv', delimiter=',', encoding='utf-8')
+        filename_indexes_to_show = global_filename_indexes_to_show if (
+                global_filename_indexes_to_show != "") else collection_dir + '/' + collection_type + '/idxs.csv'
+        indexes_info = pd.read_csv(filename_indexes_to_show, delimiter=',', encoding='utf-8')
 
         colors = [0.7]
         plot_result(indexes['label'], colors, indexes['cmap'], indexes['marker'], indexes['marker_size'],
                     indexes['legend_color'], collections['label'][c], X, Y, indexes_info['show'].values,
-                    output_dir + '/' + collection_type)
+                    output_dir + '/' + collection_type, suffix)
