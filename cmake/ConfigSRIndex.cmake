@@ -10,17 +10,17 @@ else ()
 endif ()
 
 include(DownloadProject)
-download_project(PROJ ri
-        GIT_REPOSITORY https://github.com/duscob/ri.git
+download_project(PROJ sr-index
+        GIT_REPOSITORY https://github.com/duscob/sr-index-private.git
         GIT_TAG main
         ${UPDATE_DISCONNECTED_IF_AVAILABLE})
 
 
-set(ri_build_tools OFF CACHE BOOL "")
-set(ri_build_tests OFF CACHE BOOL "")
-set(ri_build_benchmarks OFF CACHE BOOL "")
-set(ri_install OFF CACHE BOOL "")
+set(sr-index_build_tools OFF CACHE BOOL "")
+set(sr-index_build_tests OFF CACHE BOOL "")
+set(sr-index_build_benchmarks OFF CACHE BOOL "")
+set(sr-index_install OFF CACHE BOOL "")
 
-add_subdirectory(${ri_SOURCE_DIR} ${ri_BINARY_DIR} EXCLUDE_FROM_ALL)
+add_subdirectory(${sr-index_SOURCE_DIR} ${ri_BINARY_DIR})
 
-include_directories("${ri_SOURCE_DIR}/include")
+include_directories("${sr-index_SOURCE_DIR}/include")
