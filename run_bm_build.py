@@ -36,8 +36,8 @@ def main():
 
 
 def process_collection(collection_path, output_path, bm_prefix_path):
-    collection_path = Path(collection_path)
-    output_path = Path(output_path)
+    collection_path = Path(collection_path).absolute()
+    output_path = Path(output_path).absolute()
     bm_prefix_path = Path(bm_prefix_path).absolute()
 
     # Create output directory for the given collection
