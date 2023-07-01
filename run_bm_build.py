@@ -13,19 +13,26 @@ benchmarks = {
 
 
 def main():
-    # Initialize parser
+    # Parse args
     parser = argparse.ArgumentParser(
         description="Run benchmarks for indexes construction",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter
     )
 
-    parser.add_argument("-p", "--prefix", default="./build", help="Benchmarks path prefix")
+    parser.add_argument("-p", "--prefix", default="./build", help="Path prefix of benchmark commands")
     parser.add_argument("-o", "--output_path", default="./", help="Output path")
+    parser.add_argument("-s", "--set_collection", action="store_true", help="Is a set collection")
     parser.add_argument("collection", help="Collection path")
 
     args = parser.parse_args()
 
-    process_collection(args.collection, args.output_path, args.prefix)
+    collection_path = Path(args.collection)
+    if args.set_collection:
+        for child in collection_path.iterdir():
+            if child.is_dir():
+                process_collection(child, args.output_path, args.prefix)
+    else:
+        process_collection(collection_path, args.output_path, args.prefix)
 
 
 def process_collection(collection_path, output_path, bm_prefix_path):
