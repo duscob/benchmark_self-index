@@ -40,22 +40,25 @@ def process_collection(benchmarks, collection_path, output_path, bm_prefix_path)
     # Creating output directory for the given collection
     collection_name = collection_path.name
     output_path = output_path / collection_name
-    output_path.mkdir(parents=True, exist_ok=True)
-
-    # Creating symbolic link to data file
-    data_path = output_path / "data"
-    if not data_path.exists():
-        data_path.symlink_to(collection_path / "data")
 
     # Running each benchmark
     for key, value in benchmarks.items():
+        # Creating output directory for the given collection
+        index_output_path = output_path / value.get("index_dir", "")
+        index_output_path.mkdir(parents=True, exist_ok=True)
+
+        # Creating symbolic link to data file
+        data_path = index_output_path / "data"
+        if not data_path.exists():
+            data_path.symlink_to(collection_path / "data")
+
         cmd = str(bm_prefix_path / value["cmd_build"])
         cmd += " --benchmark_counters_tabular=true" \
                " --benchmark_out_format=json" \
                " --benchmark_out=" + collection_name + "-" + key + "-build.json"
         cmd += " --data=./data"
 
-        subprocess.run(cmd, shell=True, cwd=output_path)
+        subprocess.run(cmd, shell=True, cwd=index_output_path)
 
 
 if __name__ == "__main__":

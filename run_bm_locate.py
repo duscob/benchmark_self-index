@@ -53,7 +53,7 @@ def process_collection(benchmarks, collection_path, index_path, output_path, bm_
         cmd += " --benchmark_counters_tabular=true" \
                " --benchmark_out_format=json" \
                " --benchmark_out=" + collection_name + "-" + key + "-locate.json"
-        cmd += " --data_dir=" + str(index_path)
+        cmd += " --data_dir=" + str(index_path / value.get("index_dir", ""))
         cmd += " --patterns=" + str(patterns_path)
         if details:
             cmd += " --print_result"
