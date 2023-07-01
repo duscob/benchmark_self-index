@@ -22,6 +22,7 @@ def main():
     parser.add_argument("-p", "--prefix", default="./build", help="Path prefix of benchmark commands")
     parser.add_argument("-o", "--output_path", default="./", help="Output path")
     parser.add_argument("-s", "--set_collection", action="store_true", help="Is a set collection")
+    parser.add_argument("-d", "--details", action="store_true", help="Print detailed result")
     parser.add_argument("collection_path", help="Collection path")
     parser.add_argument("index_path", help="Index path")
 
@@ -32,12 +33,12 @@ def main():
     if args.set_collection:
         for child in collection_path.iterdir():
             if child.is_dir():
-                process_collection(child, index_path / child.name, args.output_path, args.prefix)
+                process_collection(child, index_path / child.name, args.output_path, args.prefix, args.details)
     else:
-        process_collection(collection_path, index_path, args.output_path, args.prefix)
+        process_collection(collection_path, index_path, args.output_path, args.prefix, args.details)
 
 
-def process_collection(collection_path, index_path, output_path, bm_prefix_path):
+def process_collection(collection_path, index_path, output_path, bm_prefix_path, details):
     collection_path = Path(collection_path).absolute()
     index_path = Path(index_path).absolute()
     output_path = Path(output_path).absolute()
@@ -58,6 +59,8 @@ def process_collection(collection_path, index_path, output_path, bm_prefix_path)
                " --benchmark_out=" + collection_name + "-" + key + "-locate.json"
         cmd += " --data_dir=" + str(index_path)
         cmd += " --patterns=" + str(patterns_path)
+        if details:
+            cmd += " --print_result"
 
         subprocess.run(cmd, shell=True, cwd=output_path)
 
