@@ -8,5 +8,10 @@
     "index_dir": "sri",
     "cmd_build": "sr-index-prefix/src/sr-index-build/benchmark/sr-csa/bm_construct_csa",
     "cmd_locate": "sr-index-prefix/src/sr-index-build/benchmark/sr-csa/bm_locate_csa"
+  },
+  "rlcsa": {
+    "index_dir": "sri",
+    "cmd_build": "rlcsa-prefix/src/rlcsa-build/bm_build_items",
+    "cmd_locate": "rlcsa-prefix/src/rlcsa-build/bm_locate"
   }
 }
