@@ -5,30 +5,30 @@ import subprocess
 
 
 def main():
-    # Parse args
+    # Parsing args
     parser = argparse.ArgumentParser(
         description="Run benchmarks for indexes construction",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter
     )
-
     benchmarks_path = Path(__file__).resolve().parent / "benchmarks.json"
     parser.add_argument("-b", "--benchmarks", default=benchmarks_path, help="Path of benchmark configurations")
     parser.add_argument("-p", "--prefix", default="./build", help="Path prefix of benchmark commands")
     parser.add_argument("-o", "--output_path", default="./", help="Output path")
     parser.add_argument("-s", "--set_collection", action="store_true", help="Is a set collection")
     parser.add_argument("collection", help="Collection path")
-
     args = parser.parse_args()
 
-    # Read benchmark configurations
+    # Reading benchmark configurations
     benchmarks = json.load(open(args.benchmarks))
 
     collection_path = Path(args.collection)
     if args.set_collection:
+        # Processing collection set
         for child in collection_path.iterdir():
             if child.is_dir():
                 process_collection(benchmarks, child, args.output_path, args.prefix)
     else:
+        # Processing single collection
         process_collection(benchmarks, collection_path, args.output_path, args.prefix)
 
 
@@ -37,17 +37,17 @@ def process_collection(benchmarks, collection_path, output_path, bm_prefix_path)
     output_path = Path(output_path).resolve()
     bm_prefix_path = Path(bm_prefix_path).resolve()
 
-    # Create output directory for the given collection
+    # Creating output directory for the given collection
     collection_name = collection_path.name
     output_path = output_path / collection_name
     output_path.mkdir(parents=True, exist_ok=True)
 
-    # Create symbolic link to data file
+    # Creating symbolic link to data file
     data_path = output_path / "data"
     if not data_path.exists():
         data_path.symlink_to(collection_path / "data")
 
-    # Run each benchmark
+    # Running each benchmark
     for key, value in benchmarks.items():
         cmd = str(bm_prefix_path / value["cmd_build"])
         cmd += " --benchmark_counters_tabular=true" \
