@@ -1,15 +1,7 @@
 import argparse
 from pathlib import Path
+import json
 import subprocess
-
-benchmarks = {
-    "sr-index": {
-        "cmd": "sr-index-prefix/src/sr-index-build/benchmark/sr-index/bm_construct_ri"
-    },
-    "sr-csa": {
-        "cmd": "sr-index-prefix/src/sr-index-build/benchmark/sr-csa/bm_construct_csa"
-    }
-}
 
 
 def main():
@@ -19,6 +11,8 @@ def main():
         formatter_class=argparse.ArgumentDefaultsHelpFormatter
     )
 
+    benchmarks_path = Path(__file__).resolve().parent / "benchmarks.json"
+    parser.add_argument("-b", "--benchmarks", default=benchmarks_path, help="Path of benchmark configurations")
     parser.add_argument("-p", "--prefix", default="./build", help="Path prefix of benchmark commands")
     parser.add_argument("-o", "--output_path", default="./", help="Output path")
     parser.add_argument("-s", "--set_collection", action="store_true", help="Is a set collection")
@@ -26,19 +20,22 @@ def main():
 
     args = parser.parse_args()
 
+    # Read benchmark configurations
+    benchmarks = json.load(open(args.benchmarks))
+
     collection_path = Path(args.collection)
     if args.set_collection:
         for child in collection_path.iterdir():
             if child.is_dir():
-                process_collection(child, args.output_path, args.prefix)
+                process_collection(benchmarks, child, args.output_path, args.prefix)
     else:
-        process_collection(collection_path, args.output_path, args.prefix)
+        process_collection(benchmarks, collection_path, args.output_path, args.prefix)
 
 
-def process_collection(collection_path, output_path, bm_prefix_path):
-    collection_path = Path(collection_path).absolute()
-    output_path = Path(output_path).absolute()
-    bm_prefix_path = Path(bm_prefix_path).absolute()
+def process_collection(benchmarks, collection_path, output_path, bm_prefix_path):
+    collection_path = Path(collection_path).resolve()
+    output_path = Path(output_path).resolve()
+    bm_prefix_path = Path(bm_prefix_path).resolve()
 
     # Create output directory for the given collection
     collection_name = collection_path.name
@@ -52,7 +49,7 @@ def process_collection(collection_path, output_path, bm_prefix_path):
 
     # Run each benchmark
     for key, value in benchmarks.items():
-        cmd = str(bm_prefix_path / value["cmd"])
+        cmd = str(bm_prefix_path / value["cmd_build"])
         cmd += " --benchmark_counters_tabular=true" \
                " --benchmark_out_format=json" \
                " --benchmark_out=" + collection_name + "-" + key + "-build.json"

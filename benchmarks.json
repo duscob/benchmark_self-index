@@ -1,0 +1,10 @@
+{
+  "sr-index": {
+    "index_dir": "sri",
+    "cmd_build": "sr-index-prefix/src/sr-index-build/benchmark/sr-index/bm_construct_ri"
+  },
+  "sr-csa": {
+    "index_dir": "sri",
+    "cmd_build": "sr-index-prefix/src/sr-index-build/benchmark/sr-csa/bm_construct_csa"
+  }
+}
