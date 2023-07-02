@@ -16,3 +16,4 @@ include(ConfigSafeGuards)
 # Include benchmarks
 include(ConfigSRIndex)
 include(ConfigRLCSA)
+include(ConfigFMIndex)
