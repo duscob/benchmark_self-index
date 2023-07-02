@@ -13,5 +13,10 @@
     "index_dir": "sri",
     "cmd_build": "rlcsa-prefix/src/rlcsa-build/bm_build_items",
     "cmd_locate": "rlcsa-prefix/src/rlcsa-build/bm_locate"
+  },
+  "fm-index": {
+    "index_dir": "fmi",
+    "cmd_build": "fm-index-prefix/src/fm-index-build/bm_build_items",
+    "cmd_locate": "fm-index-prefix/src/fm-index-build/bm_locate"
   }
 }
