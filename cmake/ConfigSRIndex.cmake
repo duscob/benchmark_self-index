@@ -9,10 +9,10 @@ ExternalProject_Add(
         CMAKE_ARGS
         -DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
         CMAKE_CACHE_ARGS
-        -D${ExternalProjectName}_build_tools:BOOL=OFF
-        -D${ExternalProjectName}_build_tests:BOOL=OFF
-        -D${ExternalProjectName}_build_benchmarks:BOOL=ON
-        -D${ExternalProjectName}_build_install:BOOL=OFF
+        -DSR-INDEX_ENABLE_TESTS:BOOL=OFF
+        -DSR-INDEX_ENABLE_TOOLS:BOOL=OFF
+        -DSR-INDEX_ENABLE_BENCHMARKS:BOOL=ON
+        -DSR-INDEX_ENABLE_INSTALL:BOOL=OFF
         INSTALL_COMMAND ""
 )
 
