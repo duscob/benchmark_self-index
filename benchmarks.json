@@ -23,5 +23,10 @@
     "index_dir": "gi",
     "cmd_build": "g-index-prefix/src/g-index-build/bm_build_items",
     "cmd_locate": "g-index-prefix/src/g-index-build/bm_locate"
+  },
+  "lz-index": {
+    "index_dir": "lzi",
+    "cmd_build": "lz-index-prefix/src/lz-index-build/bm_build_items",
+    "cmd_locate": "lz-index-prefix/src/lz-index-build/bm_locate"
   }
 }
