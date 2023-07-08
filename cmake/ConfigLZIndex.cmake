@@ -4,7 +4,7 @@ include(ExternalProject)
 ExternalProject_Add(
         ${ExternalProjectName}
         GIT_REPOSITORY https://github.com/duscob/lz-self-index.git
-        GIT_TAG benchmark
+        GIT_TAG master
         UPDATE_DISCONNECTED ON
         CMAKE_ARGS
         -DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
