@@ -28,5 +28,10 @@
     "index_dir": "lzi",
     "cmd_build": "lz-index-prefix/src/lz-index-build/bm_build_items",
     "cmd_locate": "lz-index-prefix/src/lz-index-build/bm_locate"
+  },
+  "h-index": {
+    "index_dir": "hi",
+    "cmd_build": "h-index-prefix/src/h-index-build/bm_build_items",
+    "cmd_locate": "h-index-prefix/src/h-index-build/bm_locate"
   }
 }
