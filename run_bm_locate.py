@@ -63,6 +63,7 @@ def process_collection(benchmarks, collection_path, index_path, output_path, bm_
             cmd += " --report_stats"
         if details:
             cmd += " --print_result"
+        cmd += " 2>" + key + "_locate-error.txt"
 
         subprocess.run(cmd, shell=True, cwd=output_path)
 

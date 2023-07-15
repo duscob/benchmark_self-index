@@ -57,6 +57,7 @@ def process_collection(benchmarks, collection_path, output_path, bm_prefix_path)
                " --benchmark_out_format=json" \
                " --benchmark_out=" + collection_name + "-" + key + "-build.json"
         cmd += " --data=./data"
+        cmd += " 2>" + key + "_build-error.txt"
 
         subprocess.run(cmd, shell=True, cwd=index_output_path)
 
