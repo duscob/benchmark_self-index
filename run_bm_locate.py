@@ -14,7 +14,8 @@ def main():
     parser.add_argument("-b", "--benchmarks", default=benchmarks_path, help="Path of benchmark configurations")
     parser.add_argument("-p", "--prefix", default="./build", help="Path prefix of benchmark commands")
     parser.add_argument("-o", "--output_path", default="./", help="Output path")
-    parser.add_argument("-s", "--set_collection", action="store_true", help="Is a set collection")
+    parser.add_argument("-g", "--group", action="store_true", help="Is a group of collections")
+    parser.add_argument("-s", "--stats", action="store_true", help="Report statistics (mean, median, ...)")
     parser.add_argument("-d", "--details", action="store_true", help="Print detailed result")
     parser.add_argument("collection_path", help="Collection path")
     parser.add_argument("index_path", help="Index path")
@@ -25,16 +26,19 @@ def main():
 
     collection_path = Path(args.collection_path).resolve()
     index_path = Path(args.index_path).resolve()
-    if args.set_collection:
+    if args.group:
+        # Processing collections group
         for child in collection_path.iterdir():
             if child.is_dir():
                 process_collection(benchmarks, child, index_path / child.name, args.output_path, args.prefix,
-                                   args.details)
+                                   args.stats, args.details)
     else:
-        process_collection(benchmarks, collection_path, index_path, args.output_path, args.prefix, args.details)
+        # Processing collections group
+        process_collection(benchmarks, collection_path, index_path, args.output_path, args.prefix, args.stats,
+                           args.details)
 
 
-def process_collection(benchmarks, collection_path, index_path, output_path, bm_prefix_path, details):
+def process_collection(benchmarks, collection_path, index_path, output_path, bm_prefix_path, stats, details):
     collection_path = Path(collection_path).resolve()
     index_path = Path(index_path).resolve()
     output_path = Path(output_path).resolve()
@@ -55,8 +59,11 @@ def process_collection(benchmarks, collection_path, index_path, output_path, bm_
                " --benchmark_out=" + collection_name + "-" + key + "-locate.json"
         cmd += " --data_dir=" + str(index_path / value.get("index_dir", ""))
         cmd += " --patterns=" + str(patterns_path)
+        if stats:
+            cmd += " --report_stats"
         if details:
             cmd += " --print_result"
+        cmd += " 2>" + key + "_locate-error.txt"
 
         subprocess.run(cmd, shell=True, cwd=output_path)
 
