@@ -14,7 +14,7 @@ def main():
     parser.add_argument("-b", "--benchmarks", default=benchmarks_path, help="Path of benchmark configurations")
     parser.add_argument("-p", "--prefix", default="./build", help="Path prefix of benchmark commands")
     parser.add_argument("-o", "--output_path", default="./", help="Output path")
-    parser.add_argument("-s", "--set_collection", action="store_true", help="Is a set collection")
+    parser.add_argument("-g", "--group", action="store_true", help="Is a group of collections")
     parser.add_argument("collection", help="Collection path")
     args = parser.parse_args()
 
@@ -22,8 +22,8 @@ def main():
     benchmarks = json.load(open(args.benchmarks))
 
     collection_path = Path(args.collection)
-    if args.set_collection:
-        # Processing collection set
+    if args.group:
+        # Processing collections group
         for child in collection_path.iterdir():
             if child.is_dir():
                 process_collection(benchmarks, child, args.output_path, args.prefix)
