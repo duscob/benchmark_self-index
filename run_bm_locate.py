@@ -30,38 +30,47 @@ def main():
         # Processing collections group
         for child in collection_path.iterdir():
             if child.is_dir():
-                process_collection(benchmarks, child, index_path / child.name, args.output_path, args.prefix,
-                                   args.stats, args.details)
+                process_collection(benchmarks, child, index_path / child.name, args)
     else:
         # Processing collections group
-        process_collection(benchmarks, collection_path, index_path, args.output_path, args.prefix, args.stats,
-                           args.details)
+        process_collection(benchmarks, collection_path, index_path, args)
 
 
-def process_collection(benchmarks, collection_path, index_path, output_path, bm_prefix_path, stats, details):
+def esc(code):
+    return f'\033[{code}m'
+
+
+def process_collection(global_benchmarks, collection_path, index_path, args):
     collection_path = Path(collection_path).resolve()
     index_path = Path(index_path).resolve()
-    output_path = Path(output_path).resolve()
-    bm_prefix_path = Path(bm_prefix_path).resolve()
+    output_path = Path(args.output_path).resolve()
+    bm_prefix_path = Path(args.prefix).resolve()
 
     # Creating output directory for the given collection
     collection_name = collection_path.name
     output_path = output_path / collection_name
     output_path.mkdir(parents=True, exist_ok=True)
 
+    print(f"{esc('48;5;196;38;5;120')}Collection '{collection_name}'{esc(0)}")
+
     patterns_path = collection_path / "patterns"
+
+    local_benchmarks_path = collection_path / Path(args.benchmarks).resolve().name
+    benchmarks = global_benchmarks if not local_benchmarks_path.exists() else json.load(open(local_benchmarks_path))
 
     # Running each benchmark
     for key, value in benchmarks.items():
+        print(f"{esc('38;5;69')}Index '{key}{esc(0)}'")
+
         cmd = str(bm_prefix_path / value["cmd_locate"])
         cmd += " --benchmark_counters_tabular=true" \
                " --benchmark_out_format=json" \
                " --benchmark_out=" + collection_name + "-" + key + "-locate.json"
         cmd += " --data_dir=" + str(index_path / value.get("index_dir", ""))
         cmd += " --patterns=" + str(patterns_path)
-        if stats:
+        if args.stats:
             cmd += " --report_stats"
-        if details:
+        if args.details:
             cmd += " --print_result"
         cmd += " 2>" + key + "_locate-error.txt"
 
