@@ -32,6 +32,10 @@ def main():
         process_collection(benchmarks, collection_path, args.output_path, args.prefix)
 
 
+def esc(code):
+    return f'\033[{code}m'
+
+
 def process_collection(benchmarks, collection_path, output_path, bm_prefix_path):
     collection_path = Path(collection_path).resolve()
     output_path = Path(output_path).resolve()
@@ -41,8 +45,12 @@ def process_collection(benchmarks, collection_path, output_path, bm_prefix_path)
     collection_name = collection_path.name
     output_path = output_path / collection_name
 
+    print(f"{esc('48;5;196;38;5;120')}Collection '{collection_name}'{esc(0)}")
+
     # Running each benchmark
     for key, value in benchmarks.items():
+        print(f"{esc('38;5;69')}Index '{key}{esc(0)}'")
+
         # Creating output directory for the given collection
         index_output_path = output_path / value.get("index_dir", "")
         index_output_path.mkdir(parents=True, exist_ok=True)

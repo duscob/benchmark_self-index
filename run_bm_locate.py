@@ -36,6 +36,8 @@ def main():
         process_collection(benchmarks, collection_path, index_path, args)
 
 
+def esc(code):
+    return f'\033[{code}m'
 
 
 def process_collection(global_benchmarks, collection_path, index_path, args):
@@ -49,6 +51,8 @@ def process_collection(global_benchmarks, collection_path, index_path, args):
     output_path = output_path / collection_name
     output_path.mkdir(parents=True, exist_ok=True)
 
+    print(f"{esc('48;5;196;38;5;120')}Collection '{collection_name}'{esc(0)}")
+
     patterns_path = collection_path / "patterns"
 
     local_benchmarks_path = collection_path / Path(args.benchmarks).resolve().name
@@ -56,6 +60,8 @@ def process_collection(global_benchmarks, collection_path, index_path, args):
 
     # Running each benchmark
     for key, value in benchmarks.items():
+        print(f"{esc('38;5;69')}Index '{key}{esc(0)}'")
+
         cmd = str(bm_prefix_path / value["cmd_locate"])
         cmd += " --benchmark_counters_tabular=true" \
                " --benchmark_out_format=json" \
