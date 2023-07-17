@@ -14,7 +14,7 @@ def main():
     parser.add_argument("-b", "--benchmarks", default=benchmarks_path, help="Path of benchmark configurations")
     parser.add_argument("-p", "--prefix", default="./build", help="Path prefix of benchmark commands")
     parser.add_argument("-o", "--output_path", default="./", help="Output path")
-    parser.add_argument("-g", "--group", action="store_true", help="Is a group of collections")
+    parser.add_argument("-g", "--group", action="store_true", help="Group of collections")
     parser.add_argument("-s", "--stats", action="store_true", help="Report statistics (mean, median, ...)")
     parser.add_argument("-d", "--details", action="store_true", help="Print detailed result")
     parser.add_argument("collection_path", help="Collection path")
@@ -32,7 +32,7 @@ def main():
             if child.is_dir():
                 process_collection(benchmarks, child, index_path / child.name, args)
     else:
-        # Processing collections group
+        # Processing single collection
         process_collection(benchmarks, collection_path, index_path, args)
 
 
@@ -48,10 +48,9 @@ def process_collection(global_benchmarks, collection_path, index_path, args):
 
     # Creating output directory for the given collection
     collection_name = collection_path.name
+    print(f"{esc('48;5;196;38;5;120')}Collection '{collection_name}'{esc(0)}")
     output_path = output_path / collection_name
     output_path.mkdir(parents=True, exist_ok=True)
-
-    print(f"{esc('48;5;196;38;5;120')}Collection '{collection_name}'{esc(0)}")
 
     patterns_path = collection_path / "patterns"
 
@@ -60,7 +59,7 @@ def process_collection(global_benchmarks, collection_path, index_path, args):
 
     # Running each benchmark
     for key, value in benchmarks.items():
-        print(f"{esc('38;5;69')}Index '{key}{esc(0)}'")
+        print(f"{esc('38;5;69')}Index '{key}'{esc(0)}")
 
         cmd = str(bm_prefix_path / value["cmd_locate"])
         cmd += " --benchmark_counters_tabular=true" \
