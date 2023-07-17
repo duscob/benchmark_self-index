@@ -14,7 +14,7 @@ def main():
     parser.add_argument("-b", "--benchmarks", default=benchmarks_path, help="Path of benchmark configurations")
     parser.add_argument("-p", "--prefix", default="./build", help="Path prefix of benchmark commands")
     parser.add_argument("-o", "--output_path", default="./", help="Output path")
-    parser.add_argument("-g", "--group", action="store_true", help="Is a group of collections")
+    parser.add_argument("-g", "--group", action="store_true", help="Group of collections")
     parser.add_argument("collection", help="Collection path")
     args = parser.parse_args()
 
@@ -43,13 +43,12 @@ def process_collection(benchmarks, collection_path, output_path, bm_prefix_path)
 
     # Creating output directory for the given collection
     collection_name = collection_path.name
-    output_path = output_path / collection_name
-
     print(f"{esc('48;5;196;38;5;120')}Collection '{collection_name}'{esc(0)}")
+    output_path = output_path / collection_name
 
     # Running each benchmark
     for key, value in benchmarks.items():
-        print(f"{esc('38;5;69')}Index '{key}{esc(0)}'")
+        print(f"{esc('38;5;69')}Index '{key}'{esc(0)}")
 
         # Creating output directory for the given collection
         index_output_path = output_path / value.get("index_dir", "")
