@@ -1,0 +1,143 @@
+import sys
+import argparse
+from pathlib import Path
+import json
+
+import matplotlib.pyplot as plt
+
+
+def main():
+    # Parsing args
+    parser = argparse.ArgumentParser(
+        description="Plot results of benchmarks for locate operation",
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter
+    )
+    script_path = Path(__file__).resolve().parent
+    parser.add_argument("-s", "--scatter_cfgs", default=script_path / "plots_scatters.json",
+                        help="Scatter plot configs file")
+    parser.add_argument("-a", "--axis_cfg", default=script_path / "plots_axis.json", help="Axis plot configs file")
+    parser.add_argument("-i", "--indexes_cfgs", default="", help="Indexes plot configs file")
+    parser.add_argument("-o", "--output_path", default="./", help="Output path")
+    parser.add_argument("-g", "--group", action="store_true", help="Group of collections")
+    parser.add_argument("collection_results_path", help="Path of benchmark results")
+    args = parser.parse_args()
+
+    # Reading plots configurations
+    scatter_cfgs = json.load(open(args.scatter_cfgs))
+    axis = json.load(open(args.axis_cfg))
+    indexes = {}
+    if args.indexes_cfgs:
+        indexes[""] = json.load(open(args.indexes_cfgs))
+    else:
+        indexes[""] = json.load(open(script_path / "plots_indexes.json"))
+        indexes["all"] = json.load(open(script_path / "plots_indexes_all.json"))
+        indexes["sri"] = json.load(open(script_path / "plots_indexes_sri.json"))
+
+    collection_results_path = Path(args.collection_results_path).resolve()
+
+    if args.group:
+        # Processing collections group
+        for child in collection_results_path.iterdir():
+            if child.is_dir():
+                process_collection_result(child, scatter_cfgs, axis, indexes, args)
+    else:
+        # Processing single collection
+        process_collection_result(collection_results_path, scatter_cfgs, axis, indexes, args)
+
+
+def esc(code):
+    return f'\033[{code}m'
+
+
+def process_collection_result(collection_results_path, scatter_cfgs, axis, indexes, args):
+    output_path = Path(args.output_path).resolve()
+
+    # Creating output directory for the given collection
+    collection_name = collection_results_path.name
+    print(f"{esc('38;5;120')}Collection '{collection_name}'{esc(0)}")
+    output_path = output_path / collection_name
+    output_path.mkdir(parents=True, exist_ok=True)
+
+    benchmarks = {"macro": {}, "micro": {}}
+
+    for bm_result_path in collection_results_path.glob('*-locate.json'):
+        # print(f"{esc('38;5;69')}Benchmark '{bm_result_path.name}'{esc(0)}")
+
+        file_benchmarks = json.load(open(bm_result_path))["benchmarks"]
+        for bm in file_benchmarks:
+            if bm.get("aggregate_name", "") != "mean":
+                continue
+
+            bm["name_parts"] = bm["name"].split("/")
+            bm_name, bm_type = bm["name_parts"][:2]
+            benchmarks[bm_type][bm_name] = benchmarks[bm_type].get(bm_name, []) + [bm]
+
+    for key, value in indexes.items():
+        prefix = f"{key}-" if key else ""
+        plot_collection_result(collection_name, benchmarks["macro"], scatter_cfgs, axis, value, f"{prefix}macro", args)
+        plot_collection_result(collection_name, benchmarks["micro"], scatter_cfgs, axis, value, f"{prefix}micro", args)
+
+
+def plot_collection_result(collection, benchmarks, scatter_cfgs, axis, indexes, suffix, args):
+    plt.title(collection)
+
+    # Plot primary indexes
+    max_x, max_y = plot_scatter_index(benchmarks, scatter_cfgs, axis, indexes["primary"], sys.maxsize, sys.maxsize)
+    # Plot secondary indexes
+    factors = indexes.get("factors", {})
+    max_x *= factors.get("max_x", 1.2)
+    max_y *= factors.get("max_y", 1.5)
+    plot_scatter_index(benchmarks, scatter_cfgs, axis, indexes["secondary"], max_x, max_y)
+
+    plt.xlim(xmin=0, xmax=max_x)
+    plt.ylim(ymin=0, ymax=max_y)
+
+    plt.xlabel(axis["x"]["label"])
+    plt.ylabel(axis["y"]["label"])
+
+    plt.tight_layout()
+
+    plt.savefig(f"{args.output_path}/{collection}/COLL-{collection}-{suffix}-clean.png")
+    plt.legend()
+    plt.savefig(f"{args.output_path}/{collection}/COLL-{collection}-{suffix}.png")
+    plt.show()
+    plt.clf()
+
+
+def plot_scatter_index(benchmarks, scatter_cfgs, axis, indexes, max_x, max_y):
+    local_max_x = 0
+    local_max_y = 0
+    for index in indexes:
+        values = index.get("values", [])
+        benchmark = [
+            {"x": bm[axis["x"]["field"]] * axis["x"]["factor"], "y": bm[axis["y"]["field"]] * axis["y"]["factor"]}
+            for bm in benchmarks[index["name"]] if not values or bm["name_parts"][2] in values]
+        if not benchmark or not any(bm["x"] <= max_x and bm["y"] <= max_y for bm in benchmark):
+            continue
+
+        scatter_cfg = scatter_cfgs[index["name"]]
+
+        x = [bm["x"] for bm in benchmark]
+        local_max_x = max(x + [local_max_x])
+        y = [bm["y"] for bm in benchmark]
+        local_max_y = max(y + [local_max_y])
+
+        plt.plot(x, y, color='black', linewidth=0.8)
+
+        colors = [0.7]
+        n = len(x)
+        if n > 1:
+            step = 1 / (n - 1)
+            colors = [0.0]
+            for j in range(n - 1):
+                colors.append(colors[j] + step)
+
+        plt.scatter(x, y, c=colors, marker=scatter_cfg["marker"], s=scatter_cfg["marker_size"] / 1.5,
+                    cmap=scatter_cfg["cmap"], vmin=-1., vmax=1., alpha=0.7)
+        plt.plot([], scatter_cfg["marker"], markersize=9, c=scatter_cfg["legend_color"], label=scatter_cfg["label"])
+
+    return local_max_x, local_max_y
+
+
+if __name__ == "__main__":
+    main()
