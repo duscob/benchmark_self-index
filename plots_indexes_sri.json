@@ -44,5 +44,9 @@
     }
   ],
   "secondary": [
-  ]
+  ],
+  "factors": {
+    "max_x": 1.1,
+    "max_y": 1.1
+  }
 }

@@ -77,10 +77,13 @@ def plot_collection_result(collection, benchmarks, scatter_cfgs, axis, indexes, 
     # Plot primary indexes
     max_x, max_y = plot_scatter_index(benchmarks, scatter_cfgs, axis, indexes["primary"], sys.maxsize, sys.maxsize)
     # Plot secondary indexes
+    factors = indexes.get("factors", {})
+    max_x *= factors.get("max_x", 1.2)
+    max_y *= factors.get("max_y", 1.5)
     plot_scatter_index(benchmarks, scatter_cfgs, axis, indexes["secondary"], max_x, max_y)
 
-    plt.xlim(xmin=0, xmax=max_x * 1.2)
-    plt.ylim(ymin=0, ymax=max_y * 1.5)
+    plt.xlim(xmin=0, xmax=max_x)
+    plt.ylim(ymin=0, ymax=max_y)
 
     plt.xlabel(axis["x"]["label"])
     plt.ylabel(axis["y"]["label"])
@@ -99,16 +102,17 @@ def plot_scatter_index(benchmarks, scatter_cfgs, axis, indexes, max_x, max_y):
     local_max_y = 0
     for index in indexes:
         values = index.get("values", [])
-        benchmark = [bm for bm in benchmarks[index["name"]] if not values or bm["name_parts"][2] in values]
-        if not benchmark or not any(
-                bm[axis["x"]["field"]] <= max_x and bm[axis["y"]["field"]] <= max_y for bm in benchmark):
+        benchmark = [
+            {"x": bm[axis["x"]["field"]] * axis["x"]["factor"], "y": bm[axis["y"]["field"]] * axis["y"]["factor"]}
+            for bm in benchmarks[index["name"]] if not values or bm["name_parts"][2] in values]
+        if not benchmark or not any(bm["x"] <= max_x and bm["y"] <= max_y for bm in benchmark):
             continue
 
         scatter_cfg = scatter_cfgs[index["name"]]
 
-        x = [bm[axis["x"]["field"]] * axis["x"]["factor"] for bm in benchmark]
+        x = [bm["x"] for bm in benchmark]
         local_max_x = max(x + [local_max_x])
-        y = [bm[axis["y"]["field"]] * axis["y"]["factor"] for bm in benchmark]
+        y = [bm["y"] for bm in benchmark]
         local_max_y = max(y + [local_max_y])
 
         plt.plot(x, y, color='black', linewidth=0.8)
