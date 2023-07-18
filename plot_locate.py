@@ -54,14 +54,14 @@ def process_collection_result(collection_results_path, scatter_cfgs, axis, index
 
     # Creating output directory for the given collection
     collection_name = collection_results_path.name
-    print(f"{esc('48;5;196;38;5;120')}Collection '{collection_name}'{esc(0)}")
+    print(f"{esc('38;5;120')}Collection '{collection_name}'{esc(0)}")
     output_path = output_path / collection_name
     output_path.mkdir(parents=True, exist_ok=True)
 
     benchmarks = {"macro": {}, "micro": {}}
 
     for bm_result_path in collection_results_path.glob('*-locate.json'):
-        print(f"{esc('38;5;69')}Benchmark '{bm_result_path.name}'{esc(0)}")
+        # print(f"{esc('38;5;69')}Benchmark '{bm_result_path.name}'{esc(0)}")
 
         file_benchmarks = json.load(open(bm_result_path))["benchmarks"]
         for bm in file_benchmarks:
@@ -97,9 +97,9 @@ def plot_collection_result(collection, benchmarks, scatter_cfgs, axis, indexes, 
 
     plt.tight_layout()
 
-    plt.savefig(args.output_path + '/' + 'COLL-' + collection + "-" + suffix + '-clean.png')
+    plt.savefig(f"{args.output_path}/{collection}/COLL-{collection}-{suffix}-clean.png")
     plt.legend()
-    plt.savefig(args.output_path + '/' + 'COLL-' + collection + "-" + suffix + '.png')
+    plt.savefig(f"{args.output_path}/{collection}/COLL-{collection}-{suffix}.png")
     plt.show()
     plt.clf()
 
