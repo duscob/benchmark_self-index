@@ -1,0 +1,12 @@
+{
+  "x": {
+    "field": "Bits_x_Symbol",
+    "label": "Size (bps)",
+    "factor": 1
+  },
+  "y": {
+    "field": "Time_x_Occurrence",
+    "label": "Time (μs / occ)",
+    "factor": 1000000
+  }
+}
