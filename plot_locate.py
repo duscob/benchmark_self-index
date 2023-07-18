@@ -16,8 +16,7 @@ def main():
     parser.add_argument("-s", "--scatter_cfgs", default=script_path / "plots_scatters.json",
                         help="Scatter plot configs file")
     parser.add_argument("-a", "--axis_cfg", default=script_path / "plots_axis.json", help="Axis plot configs file")
-    parser.add_argument("-i", "--indexes_cfgs", default=script_path / "plots_indexes.json",
-                        help="Indexes plot configs file")
+    parser.add_argument("-i", "--indexes_cfgs", default="", help="Indexes plot configs file")
     parser.add_argument("-o", "--output_path", default="./", help="Output path")
     parser.add_argument("-g", "--group", action="store_true", help="Group of collections")
     parser.add_argument("collection_results_path", help="Path of benchmark results")
@@ -26,7 +25,13 @@ def main():
     # Reading plots configurations
     scatter_cfgs = json.load(open(args.scatter_cfgs))
     axis = json.load(open(args.axis_cfg))
-    indexes = json.load(open(args.indexes_cfgs))
+    indexes = {}
+    if args.indexes_cfgs:
+        indexes[""] = json.load(open(args.indexes_cfgs))
+    else:
+        indexes[""] = json.load(open(script_path / "plots_indexes.json"))
+        indexes["all"] = json.load(open(script_path / "plots_indexes_all.json"))
+        indexes["sri"] = json.load(open(script_path / "plots_indexes_sri.json"))
 
     collection_results_path = Path(args.collection_results_path).resolve()
 
@@ -67,8 +72,10 @@ def process_collection_result(collection_results_path, scatter_cfgs, axis, index
             bm_name, bm_type = bm["name_parts"][:2]
             benchmarks[bm_type][bm_name] = benchmarks[bm_type].get(bm_name, []) + [bm]
 
-    plot_collection_result(collection_name, benchmarks["macro"], scatter_cfgs, axis, indexes, "macro", args)
-    plot_collection_result(collection_name, benchmarks["micro"], scatter_cfgs, axis, indexes, "micro", args)
+    for key, value in indexes.items():
+        prefix = f"{key}-" if key else ""
+        plot_collection_result(collection_name, benchmarks["macro"], scatter_cfgs, axis, value, f"{prefix}macro", args)
+        plot_collection_result(collection_name, benchmarks["micro"], scatter_cfgs, axis, value, f"{prefix}micro", args)
 
 
 def plot_collection_result(collection, benchmarks, scatter_cfgs, axis, indexes, suffix, args):
