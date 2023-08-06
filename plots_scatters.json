@@ -3,7 +3,7 @@
     "label": "$r$-index",
     "marker": "P",
     "cmap": "Reds",
-    "legend_color": "red",
+    "legend_color": "indianred",
     "marker_size": 200
   },
   "SR-Index": {
@@ -37,64 +37,64 @@
   "SR-CSA": {
     "label": "$sr$-csa$_{0}$",
     "marker": "3",
-    "cmap": "Greens",
-    "legend_color": "green",
+    "cmap": "Blues",
+    "legend_color": "tab:blue",
     "marker_size": 200
   },
   "SR-CSA-VM": {
     "label": "$sr$-csa$_{1}$",
     "marker": "1",
-    "cmap": "Greens",
-    "legend_color": "green",
+    "cmap": "Blues",
+    "legend_color": "tab:blue",
     "marker_size": 200
   },
   "SR-CSA-VA": {
     "label": "$sr$-csa$_{2}$",
     "marker": "v",
-    "cmap": "Greens",
-    "legend_color": "green",
+    "cmap": "Blues",
+    "legend_color": "tab:blue",
     "marker_size": 200
   },
   "SR-CSA-Slim": {
     "label": "$sr$-csa$^{\\ast}_{0}$",
     "marker": "4",
-    "cmap": "Blues",
-    "legend_color": "blue",
+    "cmap": "Greens",
+    "legend_color": "green",
     "marker_size": 200
   },
   "SR-CSA-Slim-VM": {
     "label": "$sr$-csa$^{\\ast}_{1}$",
     "marker": "2",
-    "cmap": "Blues",
-    "legend_color": "blue",
+    "cmap": "Greens",
+    "legend_color": "green",
     "marker_size": 200
   },
   "SR-CSA-Slim-VA": {
     "label": "$sr$-csa$^{\\ast}_{2}$",
     "marker": "^",
-    "cmap": "Blues",
-    "legend_color": "blue",
+    "cmap": "Greens",
+    "legend_color": "green",
     "marker_size": 200
   },
   "RLCSA": {
     "label": "rlcsa",
-    "marker": "H",
-    "cmap": "Purples",
-    "legend_color": "darkviolet",
+    "marker": "h",
+    "cmap": "Blues",
+    "legend_color": "tab:blue",
     "marker_size": 200
   },
   "FM-Index": {
     "label": "fm-index",
-    "marker": "o",
-    "cmap": "BuPu",
-    "legend_color": "mediumorchid",
+    "marker": "s",
+    "cmap": "Reds",
+    "legend_color": "indianred",
     "marker_size": 200
   },
   "CSA-Sada": {
     "label": "csa",
-    "marker": "s",
-    "cmap": "BuPu",
-    "legend_color": "mediumorchid",
+    "marker": "o",
+    "cmap": "Blues",
+    "legend_color": "tab:blue",
     "marker_size": 200
   },
   "LZ-Index": {
@@ -113,16 +113,16 @@
   },
   "H-Index": {
     "label": "hyb-index",
-    "marker": "v",
-    "cmap": "Blues",
-    "legend_color": "blue",
+    "marker": ".",
+    "cmap": "BuPu",
+    "legend_color": "mediumorchid",
     "marker_size": 200
   },
   "G-Index": {
     "label": "g-index",
     "marker": "d",
-    "cmap": "Greens",
-    "legend_color": "green",
+    "cmap": "BuPu",
+    "legend_color": "mediumorchid",
     "marker_size": 200
   }
 }
