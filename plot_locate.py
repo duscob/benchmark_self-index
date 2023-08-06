@@ -25,13 +25,13 @@ def main():
     # Reading plots configurations
     scatter_cfgs = json.load(open(args.scatter_cfgs))
     axis = json.load(open(args.axis_cfg))
-    indexes = {}
+    indexes_cfgs = {}
     if args.indexes_cfgs:
-        indexes[""] = json.load(open(args.indexes_cfgs))
+        indexes_cfgs[""] = json.load(open(args.indexes_cfgs))
     else:
-        indexes[""] = json.load(open(script_path / "plots_indexes.json"))
-        indexes["all"] = json.load(open(script_path / "plots_indexes_all.json"))
-        indexes["sri"] = json.load(open(script_path / "plots_indexes_sri.json"))
+        indexes_cfgs[""] = json.load(open(script_path / "plots_indexes.json"))
+        indexes_cfgs["all"] = json.load(open(script_path / "plots_indexes_all.json"))
+        indexes_cfgs["sri"] = json.load(open(script_path / "plots_indexes_sri.json"))
 
     collection_results_path = Path(args.collection_results_path).resolve()
 
@@ -39,17 +39,17 @@ def main():
         # Processing collections group
         for child in collection_results_path.iterdir():
             if child.is_dir():
-                process_collection_result(child, scatter_cfgs, axis, indexes, args)
+                process_collection_result(child, scatter_cfgs, axis, indexes_cfgs, args)
     else:
         # Processing single collection
-        process_collection_result(collection_results_path, scatter_cfgs, axis, indexes, args)
+        process_collection_result(collection_results_path, scatter_cfgs, axis, indexes_cfgs, args)
 
 
 def esc(code):
     return f'\033[{code}m'
 
 
-def process_collection_result(collection_results_path, scatter_cfgs, axis, indexes, args):
+def process_collection_result(collection_results_path, scatter_cfgs, axis, indexes_cfgs, args):
     output_path = Path(args.output_path).resolve()
 
     # Creating output directory for the given collection
@@ -72,7 +72,11 @@ def process_collection_result(collection_results_path, scatter_cfgs, axis, index
             bm_name, bm_type = bm["name_parts"][:2]
             benchmarks[bm_type][bm_name] = benchmarks[bm_type].get(bm_name, []) + [bm]
 
-    for key, value in indexes.items():
+    custom_indexes_cfgs = {}
+    if (collection_results_path / "plots_indexes.json").exists():
+        custom_indexes_cfgs["custom"] = json.load(open(collection_results_path / "plots_indexes.json"))
+
+    for key, value in {**indexes_cfgs, **custom_indexes_cfgs}.items():
         prefix = f"{key}-" if key else ""
         plot_collection_result(collection_name, benchmarks["macro"], scatter_cfgs, axis, value, f"{prefix}macro", args)
         plot_collection_result(collection_name, benchmarks["micro"], scatter_cfgs, axis, value, f"{prefix}micro", args)
