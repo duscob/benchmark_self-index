@@ -17,6 +17,8 @@ def main():
     parser.add_argument("-g", "--group", action="store_true", help="Group of collections")
     parser.add_argument("-s", "--stats", action="store_true", help="Report statistics (mean, median, ...)")
     parser.add_argument("-d", "--details", action="store_true", help="Print detailed result")
+    parser.add_argument("--patterns_filename", default="patterns", help="Name of files with patterns")
+    parser.add_argument("--patterns_path", default="", help="Root path of files with patterns")
     parser.add_argument("collection_path", help="Collection path")
     parser.add_argument("index_path", help="Index path")
     args = parser.parse_args()
@@ -52,7 +54,8 @@ def process_collection(global_benchmarks, collection_path, index_path, args):
     output_path = output_path / collection_name
     output_path.mkdir(parents=True, exist_ok=True)
 
-    patterns_path = collection_path / "patterns"
+    patterns_path = Path(args.patterns_path).resolve() if args.patterns_path else collection_path
+    patterns_path /= args.patterns_filename
 
     local_benchmarks_path = collection_path / Path(args.benchmarks).resolve().name
     benchmarks = global_benchmarks if not local_benchmarks_path.exists() else json.load(open(local_benchmarks_path))
