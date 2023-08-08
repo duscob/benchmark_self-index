@@ -2,7 +2,8 @@
   "sr-index": {
     "index_dir": "sri",
     "cmd_build": "sr-index-prefix/src/sr-index-build/benchmark/sr-index/bm_construct_ri",
-    "cmd_locate": "sr-index-prefix/src/sr-index-build/benchmark/sr-index/bm_locate_ri"
+    "cmd_locate": "sr-index-prefix/src/sr-index-build/benchmark/sr-index/bm_locate_ri",
+    "cmd_count": "sr-index-prefix/src/sr-index-build/benchmark/sr-index/bm_count_ri"
   },
   "sr-csa": {
     "index_dir": "sri",
