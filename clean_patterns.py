@@ -49,7 +49,7 @@ def esc(code):
     return f'\033[{code}m'
 
 
-def process_collection(global_benchmarks, collection_path, index_path, args):
+def process_collection(benchmarks, collection_path, index_path, args):
     collection_path = Path(collection_path).resolve()
     index_path = Path(index_path).resolve()
     output_path = Path(args.output_path).resolve()
@@ -62,9 +62,6 @@ def process_collection(global_benchmarks, collection_path, index_path, args):
     output_path.mkdir(parents=True, exist_ok=True)
 
     patterns_path = collection_path / "patterns"
-
-    local_benchmarks_path = collection_path / Path(args.benchmarks).resolve().name
-    benchmarks = global_benchmarks if not local_benchmarks_path.exists() else json.load(open(local_benchmarks_path))
 
     # Running count benchmark
     count_result_path = output_path / "result-count-R-Index.csv"
