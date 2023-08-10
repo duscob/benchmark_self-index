@@ -54,7 +54,7 @@ def process_collection(global_benchmarks, collection_path, index_path, args):
     output_path = output_path / collection_name
     output_path.mkdir(parents=True, exist_ok=True)
 
-    patterns_path = Path(args.patterns_path).resolve() if args.patterns_path else collection_path
+    patterns_path = Path(args.patterns_path).resolve() / collection_name if args.patterns_path else collection_path
     patterns_path /= args.patterns_filename
 
     local_benchmarks_path = collection_path / Path(args.benchmarks).resolve().name

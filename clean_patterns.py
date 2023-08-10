@@ -22,7 +22,7 @@ def main():
     parser.add_argument("-b", "--benchmarks", default=benchmarks_path, help="Path of benchmark configurations")
     parser.add_argument("-p", "--prefix", default="./build", help="Path prefix of benchmark commands")
     parser.add_argument("-o", "--output_path", default="./", help="Output path")
-    parser.add_argument("-n", "--n_patterns", default=sys.maxsize, help="Number of patterns")
+    parser.add_argument("-n", "--n_patterns", default=sys.maxsize, type=int, help="Number of patterns")
     parser.add_argument("-g", "--group", action="store_true", help="Group of collections")
     # parser.add_argument("-s", "--stats", action="store_true", help="Report statistics (mean, median, ...)")
     parser.add_argument("-d", "--distribution", action="store_true", help="Plot distribution")
@@ -49,7 +49,7 @@ def esc(code):
     return f'\033[{code}m'
 
 
-def process_collection(global_benchmarks, collection_path, index_path, args):
+def process_collection(benchmarks, collection_path, index_path, args):
     collection_path = Path(collection_path).resolve()
     index_path = Path(index_path).resolve()
     output_path = Path(args.output_path).resolve()
@@ -62,9 +62,6 @@ def process_collection(global_benchmarks, collection_path, index_path, args):
     output_path.mkdir(parents=True, exist_ok=True)
 
     patterns_path = collection_path / "patterns"
-
-    local_benchmarks_path = collection_path / Path(args.benchmarks).resolve().name
-    benchmarks = global_benchmarks if not local_benchmarks_path.exists() else json.load(open(local_benchmarks_path))
 
     # Running count benchmark
     count_result_path = output_path / "result-count-R-Index.csv"
