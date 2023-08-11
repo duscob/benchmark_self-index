@@ -10,9 +10,9 @@ def main():
         description="Run benchmarks for indexes construction",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter
     )
-    benchmarks_path = Path(__file__).resolve().parent / "benchmarks.json"
-    parser.add_argument("-b", "--benchmarks", default=benchmarks_path, help="Path of benchmark configurations")
-    parser.add_argument("-p", "--prefix", default="./build", help="Path prefix of benchmark commands")
+    script_dir = Path(__file__).resolve().parent
+    parser.add_argument("-b", "--benchmarks", default=script_dir / "benchmarks.json", help="Benchmarks config file")
+    parser.add_argument("-c", "--cmd_path", default=script_dir / "build", help="Benchmarks command path")
     parser.add_argument("-o", "--output_path", default="./", help="Output path")
     parser.add_argument("-g", "--group", action="store_true", help="Group of collections")
     parser.add_argument("collection", help="Collection path")
@@ -26,20 +26,20 @@ def main():
         # Processing collections group
         for child in collection_path.iterdir():
             if child.is_dir():
-                process_collection(benchmarks, child, args.output_path, args.prefix)
+                process_collection(benchmarks, child, args.output_path, args.cmd_path)
     else:
         # Processing single collection
-        process_collection(benchmarks, collection_path, args.output_path, args.prefix)
+        process_collection(benchmarks, collection_path, args.output_path, args.cmd_path)
 
 
 def esc(code):
     return f'\033[{code}m'
 
 
-def process_collection(benchmarks, collection_path, output_path, bm_prefix_path):
+def process_collection(benchmarks, collection_path, output_path, bm_cmd_path):
     collection_path = Path(collection_path).resolve()
     output_path = Path(output_path).resolve()
-    bm_prefix_path = Path(bm_prefix_path).resolve()
+    bm_cmd_path = Path(bm_cmd_path).resolve()
 
     # Creating output directory for the given collection
     collection_name = collection_path.name
@@ -59,7 +59,7 @@ def process_collection(benchmarks, collection_path, output_path, bm_prefix_path)
         if not data_path.exists():
             data_path.symlink_to(collection_path / "data")
 
-        cmd = str(bm_prefix_path / value["cmd_build"])
+        cmd = str(bm_cmd_path / value["cmd_build"])
         cmd += " --benchmark_counters_tabular=true" \
                " --benchmark_out_format=json" \
                " --benchmark_out=" + collection_name + "-" + key + "-build.json"

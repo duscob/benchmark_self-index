@@ -1,7 +1,8 @@
-import sys
 import argparse
 from pathlib import Path
 import json
+import random
+import base64
 import subprocess
 
 import numpy as np
@@ -18,14 +19,16 @@ def main():
         description="Clean patterns for locate operation",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter
     )
-    benchmarks_path = Path(__file__).resolve().parent / "benchmarks.json"
-    parser.add_argument("-b", "--benchmarks", default=benchmarks_path, help="Path of benchmark configurations")
-    parser.add_argument("-p", "--prefix", default="./build", help="Path prefix of benchmark commands")
+    script_dir = Path(__file__).resolve().parent
+    parser.add_argument("-b", "--benchmarks", default=script_dir / "benchmarks.json", help="Benchmarks config file")
+    parser.add_argument("-c", "--cmd_path", default=script_dir / "build", help="Benchmarks command path")
     parser.add_argument("-o", "--output_path", default="./", help="Output path")
-    parser.add_argument("-n", "--n_patterns", default=sys.maxsize, type=int, help="Number of patterns")
-    parser.add_argument("-g", "--group", action="store_true", help="Group of collections")
-    # parser.add_argument("-s", "--stats", action="store_true", help="Report statistics (mean, median, ...)")
+    parser.add_argument("-p", "--pattern_sizes", nargs="+", type=int, default=[8, 16, 32], help="Sizes of patterns")
+    parser.add_argument("-n", "--n_patterns", type=int, default=500, help="Number of patterns")
+    parser.add_argument("-f", "--pattern_filters", nargs="+", type=str, default=["\x1E", "\x1C", "\0"],
+                        help="Filters of patterns")
     parser.add_argument("-d", "--distribution", action="store_true", help="Plot distribution")
+    parser.add_argument("-g", "--group", action="store_true", help="Group of collections")
     parser.add_argument("collection_path", help="Collection path")
     parser.add_argument("index_path", help="Index path")
     args = parser.parse_args()
@@ -53,7 +56,7 @@ def process_collection(benchmarks, collection_path, index_path, args):
     collection_path = Path(collection_path).resolve()
     index_path = Path(index_path).resolve()
     output_path = Path(args.output_path).resolve()
-    bm_prefix_path = Path(args.prefix).resolve()
+    bm_cmd_path = Path(args.cmd_path).resolve()
 
     # Creating output directory for the given collection
     collection_name = collection_path.name
@@ -61,21 +64,22 @@ def process_collection(benchmarks, collection_path, index_path, args):
     output_path = output_path / collection_name
     output_path.mkdir(parents=True, exist_ok=True)
 
-    patterns_path = collection_path / "patterns"
-
     # Running count benchmark
     count_result_path = output_path / "result-count-R-Index.csv"
     if not count_result_path.exists():
+        extract_patterns(collection_path, output_path, args)
+
         key = "sr-index"
         value = benchmarks[key]
         print(f"{esc('38;5;69')}Index '{key}'{esc(0)}")
 
-        cmd = str(bm_prefix_path / value["cmd_count"])
+        cmd = str(bm_cmd_path / value["cmd_count"])
         cmd += " --benchmark_counters_tabular=true" \
                " --benchmark_out_format=json" \
                " --benchmark_out=" + collection_name + "-" + key + "-count.json"
         cmd += " --data_dir=" + str(index_path / value.get("index_dir", ""))
-        cmd += " --patterns=" + str(patterns_path)
+        cmd += " --patterns=" + str(output_path / "patterns.b64")
+        cmd += " --pattern_code=BASE64"
         cmd += " --print_result"
         cmd += " --benchmark_filter=Print"
         cmd += " 2>" + key + "_count-error.txt"
@@ -83,6 +87,31 @@ def process_collection(benchmarks, collection_path, index_path, args):
         subprocess.run(cmd, shell=True, cwd=output_path)
 
     clean_patterns(count_result_path, output_path, args)
+
+
+def extract_patterns(collection_path, output_path, args):
+    data_path = collection_path / "data"
+    end = data_path.stat().st_size - 2
+    patterns = set()
+    with open(data_path, "r") as reader:
+        while len(patterns) < args.n_patterns:
+            pattern_size = random.choice(args.pattern_sizes)
+            pos = random.randint(0, end - pattern_size)
+
+            reader.seek(pos)
+            pattern = reader.read(pattern_size)
+
+            if not any(item in pattern for item in args.pattern_filters):
+                patterns.add(pattern)
+
+    with open(output_path / "patterns", "w") as writer:
+        for pattern in patterns:
+            writer.write(pattern + '\n')
+
+    with open(output_path / "patterns.b64", "w") as writer:
+        for pattern in patterns:
+            encoded_pattern = base64.b64encode(pattern.encode("ascii")).decode("ascii")
+            writer.write(encoded_pattern + '\n')
 
 
 def clean_patterns(count_result_path, output_path, args):
@@ -133,7 +162,8 @@ def remove_outliers(measure_name, count_df, lower_bound, upper_bound, df_all, ou
 
     n_patterns = min(args.n_patterns, len(filtered_list))
     filtered_patterns_idx = filtered_list.sample(n_patterns)
-    np.savetxt(output_path / f"patterns-{measure_name}", df_all.pattern[sorted(filtered_patterns_idx.index)], fmt="%s")
+    np.savetxt(output_path / f"patterns.b64.{measure_name}", df_all.pattern[sorted(filtered_patterns_idx.index)],
+               fmt="%s")
 
 
 if __name__ == "__main__":
