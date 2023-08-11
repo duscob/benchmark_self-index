@@ -93,7 +93,7 @@ def extract_patterns(collection_path, output_path, args):
     data_path = collection_path / "data"
     end = data_path.stat().st_size - 2
     patterns = set()
-    with open(data_path, "r") as reader:
+    with open(data_path, "rb") as reader:
         while len(patterns) < args.n_patterns:
             pattern_size = random.choice(args.pattern_sizes)
             pos = random.randint(0, end - pattern_size)
@@ -101,17 +101,18 @@ def extract_patterns(collection_path, output_path, args):
             reader.seek(pos)
             pattern = reader.read(pattern_size)
 
-            if not any(item in pattern for item in args.pattern_filters):
+            if not any(item.encode('utf-8') in pattern for item in args.pattern_filters):
                 patterns.add(pattern)
 
-    with open(output_path / "patterns", "w") as writer:
+    with open(output_path / "patterns", "wb") as writer:
         for pattern in patterns:
-            writer.write(pattern + '\n')
+            writer.write(pattern)
+            writer.write(b"\n")
 
-    with open(output_path / "patterns.b64", "w") as writer:
+    with open(output_path / "patterns.b64", "wb") as writer:
         for pattern in patterns:
-            encoded_pattern = base64.b64encode(pattern.encode("ascii")).decode("ascii")
-            writer.write(encoded_pattern + '\n')
+            writer.write(base64.b64encode(pattern))
+            writer.write(b"\n")
 
 
 def clean_patterns(count_result_path, output_path, args):
