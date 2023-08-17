@@ -1,4 +1,5 @@
 import sys
+import logging
 import argparse
 from pathlib import Path
 import json
@@ -63,7 +64,13 @@ def process_collection_result(collection_results_path, scatter_cfgs, axis, index
     for bm_result_path in collection_results_path.glob('*-locate.json'):
         # print(f"{esc('38;5;69')}Benchmark '{bm_result_path.name}'{esc(0)}")
 
-        file_benchmarks = json.load(open(bm_result_path))["benchmarks"]
+        try:
+            file_benchmarks = json.load(open(bm_result_path))["benchmarks"]
+        except Exception as e:
+            print(f"{esc('48;5;196;38;5;120')}Failed Benchmark '{bm_result_path.name}'{esc(0)}")
+            logging.exception(e)
+            continue
+
         for bm in file_benchmarks:
             if bm.get("aggregate_name", "") != "mean":
                 continue
@@ -112,6 +119,9 @@ def plot_scatter_index(benchmarks, scatter_cfgs, axis, indexes, max_x, max_y):
     local_max_x = 0
     local_max_y = 0
     for index in indexes:
+        if not index["name"] in benchmarks:
+            continue
+
         values = index.get("values", [])
         benchmark = [
             {"x": bm[axis["x"]["field"]] * axis["x"]["factor"], "y": bm[axis["y"]["field"]] * axis["y"]["factor"]}
