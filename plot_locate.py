@@ -93,26 +93,36 @@ def plot_collection_result(collection, benchmarks, scatter_cfgs, axis, indexes, 
     plt.title(collection)
 
     # Plot primary indexes
-    max_x, max_y = plot_scatter_index(benchmarks, scatter_cfgs, axis, indexes["primary"], sys.maxsize, sys.maxsize)
+    max_x_1, max_y_1 = plot_scatter_index(benchmarks, scatter_cfgs, axis, indexes["primary"], sys.maxsize, sys.maxsize)
     # Plot secondary indexes
     factors = indexes.get("factors", {})
-    max_x *= factors.get("max_x", 1.2)
-    max_y *= factors.get("max_y", 1.5)
-    plot_scatter_index(benchmarks, scatter_cfgs, axis, indexes["secondary"], max_x, max_y)
+    max_x = max_x_1 * factors.get("max_x", 1.2)
+    max_y = max_y_1 * factors.get("max_y", 1.5)
+    max_x_2, max_y_2 = plot_scatter_index(benchmarks, scatter_cfgs, axis, indexes["secondary"], max_x, max_y)
 
-    plt.xlim(xmin=0, xmax=max_x)
-    plt.ylim(ymin=0, ymax=max_y)
+    plt.xlim(xmin=0, xmax=min(max_x, max(max_x_1, max_x_2) * 1.1))
+    plt.ylim(ymin=0, ymax=min(max_y, max(max_y_1, max_y_2) * 1.1))
 
     plt.xlabel(axis["x"]["label"])
     plt.ylabel(axis["y"]["label"])
 
     plt.tight_layout()
 
-    plt.savefig(f"{args.output_path}/{collection}/COLL-{collection}-{suffix}-clean.png")
-    plt.savefig(f"{args.output_path}/{collection}/COLL-{collection}-{suffix}-clean.svg")
+    base_filename = f"{args.output_path}/{collection}/{collection}-locate-{suffix}"
+    plt.savefig(f"{base_filename}-clean.png")
+    plt.savefig(f"{base_filename}-clean.svg")
     plt.legend()
-    plt.savefig(f"{args.output_path}/{collection}/COLL-{collection}-{suffix}.png")
-    plt.savefig(f"{args.output_path}/{collection}/COLL-{collection}-{suffix}.svg")
+    plt.savefig(f"{base_filename}.png")
+    plt.savefig(f"{base_filename}.svg")
+
+    legend = plt.legend(ncols=8, loc='upper center', bbox_to_anchor=(0.5, -0.1), framealpha=1, frameon=False)
+    legend.axes.axis("off")
+    plt_legend = legend.figure
+    plt_legend.canvas.draw()
+    bbox = legend.get_window_extent().transformed(plt_legend.dpi_scale_trans.inverted())
+    plt_legend.savefig(f"{base_filename}-leg.png", bbox_inches=bbox)
+    plt_legend.savefig(f"{base_filename}-leg.svg", bbox_inches=bbox)
+
     plt.show()
     plt.clf()
 
