@@ -115,6 +115,14 @@ def plot_collection_result(collection, benchmarks, scatter_cfgs, axis, indexes, 
     plt.savefig(f"{base_filename}.png")
     plt.savefig(f"{base_filename}.svg")
 
+    legend = plt.legend(ncols=8, loc='upper center', bbox_to_anchor=(0.5, -0.1), framealpha=1, frameon=False)
+    legend.axes.axis("off")
+    plt_legend = legend.figure
+    plt_legend.canvas.draw()
+    bbox = legend.get_window_extent().transformed(plt_legend.dpi_scale_trans.inverted())
+    plt_legend.savefig(f"{base_filename}-leg.png", bbox_inches=bbox)
+    plt_legend.savefig(f"{base_filename}-leg.svg", bbox_inches=bbox)
+
     plt.show()
     plt.clf()
 
