@@ -108,11 +108,13 @@ def plot_collection_result(collection, benchmarks, scatter_cfgs, axis, indexes, 
 
     plt.tight_layout()
 
-    plt.savefig(f"{args.output_path}/{collection}/COLL-{collection}-{suffix}-clean.png")
-    plt.savefig(f"{args.output_path}/{collection}/COLL-{collection}-{suffix}-clean.svg")
+    base_filename = f"{args.output_path}/{collection}/{collection}-locate-{suffix}"
+    plt.savefig(f"{base_filename}-clean.png")
+    plt.savefig(f"{base_filename}-clean.svg")
     plt.legend()
-    plt.savefig(f"{args.output_path}/{collection}/COLL-{collection}-{suffix}.png")
-    plt.savefig(f"{args.output_path}/{collection}/COLL-{collection}-{suffix}.svg")
+    plt.savefig(f"{base_filename}.png")
+    plt.savefig(f"{base_filename}.svg")
+
     plt.show()
     plt.clf()
 
