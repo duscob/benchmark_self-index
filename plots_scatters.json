@@ -27,6 +27,55 @@
     "legend_color": "coral",
     "marker_size": 200
   },
+  "R-CSA-BWT": {
+    "label": "$r$-csa-bwt",
+    "marker": "p",
+    "cmap": "Greens",
+    "legend_color": "green",
+    "marker_size": 200
+  },
+  "SR-CSA-BWT": {
+    "label": "$sr$-csa-bwt$_{0}$",
+    "marker": "3",
+    "cmap": "Blues",
+    "legend_color": "tab:blue",
+    "marker_size": 200
+  },
+  "SR-CSA-BWT-VM": {
+    "label": "$sr$-csa-bwt$_{1}$",
+    "marker": "1",
+    "cmap": "Blues",
+    "legend_color": "tab:blue",
+    "marker_size": 200
+  },
+  "SR-CSA-BWT-VA": {
+    "label": "$sr$-csa-bwt$_{2}$",
+    "marker": "v",
+    "cmap": "Blues",
+    "legend_color": "tab:blue",
+    "marker_size": 200
+  },
+  "SR-CSA-BWT-Slim": {
+    "label": "$sr$-csa-bwt$^{\\ast}_{0}$",
+    "marker": "4",
+    "cmap": "Greens",
+    "legend_color": "green",
+    "marker_size": 200
+  },
+  "SR-CSA-BWT-VM-Slim": {
+    "label": "$sr$-csa-bwt$^{\\ast}_{1}$",
+    "marker": "2",
+    "cmap": "Greens",
+    "legend_color": "green",
+    "marker_size": 200
+  },
+  "SR-CSA-BWT-VA-Slim": {
+    "label": "$sr$-csa-bwt$^{\\ast}_{2}$",
+    "marker": "^",
+    "cmap": "Greens",
+    "legend_color": "green",
+    "marker_size": 200
+  },
   "R-CSA": {
     "label": "$r$-csa",
     "marker": "p",
@@ -36,44 +85,23 @@
   },
   "SR-CSA": {
     "label": "$sr$-csa$_{0}$",
-    "marker": "3",
-    "cmap": "Blues",
-    "legend_color": "tab:blue",
+    "marker": "4",
+    "cmap": "Greens",
+    "legend_color": "tab:green",
     "marker_size": 200
   },
   "SR-CSA-VM": {
     "label": "$sr$-csa$_{1}$",
-    "marker": "1",
-    "cmap": "Blues",
-    "legend_color": "tab:blue",
+    "marker": "2",
+    "cmap": "Greens",
+    "legend_color": "tab:green",
     "marker_size": 200
   },
   "SR-CSA-VA": {
     "label": "$sr$-csa$_{2}$",
-    "marker": "v",
-    "cmap": "Blues",
-    "legend_color": "tab:blue",
-    "marker_size": 200
-  },
-  "SR-CSA-Slim": {
-    "label": "$sr$-csa$^{\\ast}_{0}$",
-    "marker": "4",
-    "cmap": "Greens",
-    "legend_color": "green",
-    "marker_size": 200
-  },
-  "SR-CSA-Slim-VM": {
-    "label": "$sr$-csa$^{\\ast}_{1}$",
-    "marker": "2",
-    "cmap": "Greens",
-    "legend_color": "green",
-    "marker_size": 200
-  },
-  "SR-CSA-Slim-VA": {
-    "label": "$sr$-csa$^{\\ast}_{2}$",
     "marker": "^",
     "cmap": "Greens",
-    "legend_color": "green",
+    "legend_color": "tab:green",
     "marker_size": 200
   },
   "RLCSA": {
