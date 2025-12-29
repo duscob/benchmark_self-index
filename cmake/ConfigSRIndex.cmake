@@ -3,7 +3,7 @@ set(ExternalProjectName sr-index)
 include(ExternalProject)
 ExternalProject_Add(
         ${ExternalProjectName}
-        GIT_REPOSITORY https://github.com/duscob/sr-index-private.git
+        GIT_REPOSITORY https://github.com/duscob/sr-index.git
         GIT_TAG main
         UPDATE_DISCONNECTED ON
         CMAKE_ARGS
