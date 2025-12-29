@@ -115,7 +115,9 @@ def plot_collection_result(collection, benchmarks, scatter_cfgs, axis, indexes, 
     plt.savefig(f"{base_filename}.png")
     plt.savefig(f"{base_filename}.svg")
 
-    legend = plt.legend(ncols=8, loc='upper center', bbox_to_anchor=(0.5, -0.1), framealpha=1, frameon=False)
+    n_cols = len(plt.legend().axes.get_legend().texts)
+    n_cols = int(8 if n_cols <= 8 else (n_cols + 1) / 2)
+    legend = plt.legend(ncols=n_cols, loc='upper center', bbox_to_anchor=(0.5, -0.1), framealpha=1, frameon=False)
     legend.axes.axis("off")
     plt_legend = legend.figure
     plt_legend.canvas.draw()
